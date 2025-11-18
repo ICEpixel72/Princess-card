@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Princess Day — A Bouquet for You</title>
+  <style>
+    :root{
+      --bg1:#fff0f6; --bg2:#ffeef8; --card:#ffffff; --accent:#ff6fa3; --accent-2:#ffb6d5; --muted:#6b6b6b; --glass:rgba(255,255,255,0.6)
+    }
+    *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    html,body{height:100%;margin:0}
+    body{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 10% 20%,#fff6fb 0%,var(--bg1) 30%,var(--bg2) 100%);padding:28px}
+    .card{width:100%;max-width:880px;border-radius:18px;padding:22px;background:linear-gradient(180deg,rgba(255,255,255,0.9),var(--card));box-shadow:0 20px 50px rgba(20,10,30,0.08);border:1px solid rgba(255,150,200,0.08)}
+    .top{display:flex;gap:20px;align-items:center}
+    h1{margin:0;font-size:22px;color:#2b1630}
+    p.lead{margin:6px 0 0;color:var(--muted)}
+    .row{display:flex;gap:18px;margin-top:16px}
+    .col{flex:1}
+
+    label{display:block;font-size:13px;margin-bottom:8px;color:#444}
+    input[type=text],textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid #fde9f4;background:linear-gradient(180deg,#fff,#fff0f6)}
+    textarea{min-height:110px;resize:vertical}
+
+    .controls{display:flex;gap:10px;margin-top:12px}
+    button{padding:10px 14px;border-radius:12px;border:0;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(255,111,163,0.18)}
+    button.ghost{background:transparent;border:1px solid #ffd7ec;color:var(--accent)}
+
+    .preview{background:linear-gradient(180deg,#fff 0%,#fff7fb 100%);padding:18px;border-radius:14px;border:1px solid rgba(255,200,220,0.4);min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .art{width:320px;height:320px}
+    .meta{margin-top:12px;text-align:center}
+    .meta .to{font-size:18px;font-weight:800;color:#2b1630}
+    .meta .msg{color:#5b3a4a;font-size:15px;margin-top:6px}
+
+    .actions{display:flex;gap:10px;justify-content:center;margin-top:12px}
+    .linkBox{margin-top:12px;display:flex;gap:8px;align-items:center}
+    .linkBox input{flex:1;padding:10px;border-radius:10px;border:1px solid #ffe6f3;background:#fff}
+
+    footer{margin-top:16px;text-align:center;color:#6b6b6b;font-size:13px}
+
+    /* sweet floating hearts animation */
+    .heart{position:absolute;pointer-events:none;opacity:0.9}
+    @keyframes floaty{0%{transform:translateY(0) scale(0.7);opacity:1}100%{transform:translateY(-220px) scale(1);opacity:0}}
+
+    @media (max-width:900px){.row{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="card" id="app">
+    <div class="top">
+      <div style="flex:1">
+        <h1>Princess Day — A Bouquet for You</h1>
+        <p class="lead">Send a romantic pink bouquet she can open — perfect when you're far away.</p>
+      </div>
+      <div style="text-align:right">
+        <small style="color:#8a5a72">Tip: after creating the link, paste it in her chat. No accounts.</small>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label>To (her name)</label>
+        <input id="name" type="text" placeholder="Her name (e.g. Maya)" value="Tanvi" />
+
+        <label style="margin-top:12px">Short romantic message</label>
+        <textarea id="message" placeholder="Write something sweet...">Every day with you is a gift. Thank you for filling my life with your light, kindness, and beauty. You are my forever princess. 💖</textarea>
+
+        <label style="margin-top:12px">Bouquet mood</label>
+        <select id="style">
+          <option value="romantic">Romantic Pink (recommended)</option>
+          <option value="soft">Soft Pastel</option>
+          <option value="vivid">Vivid Roses</option>
+        </select>
+
+        <div class="controls">
+          <button id="create">Create Link</button>
+          <button id="previewBtn" class="ghost">Preview</button>
+        </div>
+
+        <div class="linkBox" style="display:none;margin-top:12px">
+          <input id="shareLink" readonly />
+          <button id="copyBtn">Copy</button>
+        </div>
+
+        <p style="margin-top:10px;color:#7a4b64;font-size:13px">You can also <strong>download</strong> the bouquet image and send it as a photo. The generated link opens a page with a lovely animation and optional music play button.</p>
+      </div>
+
+      <div class="col">
+        <div class="preview" id="preview">
+          <svg class="art" viewBox="0 0 320 320" id="svgBouquet" role="img" aria-label="Romantic bouquet illustration">
+            <defs>
+              <linearGradient id="gRibbon" x1="0" x2="1">
+                <stop offset="0" stop-color="#ff99c4"/>
+                <stop offset="1" stop-color="#cc6699"/>
+              </linearGradient>
+              <filter id="s" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#f5c2db" flood-opacity="0.25"/>
+              </filter>
+            </defs>
+
+            <g transform="translate(160,160)">
+              <g id="petals" filter="url(#s)">
+                <circle cx="0" cy="-40" r="48" fill="#ffdce8"/>
+                <g id="rose">
+                  <path d="M0,-40 C14,-48 28,-44 30,-30 C22,-34 18,-26 6,-22 C-6,-26 -18,-34 -30,-30 C-28,-44 -14,-48 0,-40 Z" fill="#ff6fa3"/>
+                  <path d="M0,-45 C10,-40 20,-38 22,-28 C18,-30 15,-25 5,-20 C-5,-25 -15,-30 -22,-28 C-20,-38 -10,-40 0,-45 Z" fill="#e05e8b" transform="scale(0.8) translate(0,-5)"/>
+                  <circle cx="6" cy="-32" r="8" fill="#ff9bbf"/>
+                </g>
+              </g>
+
+              <g id="sides">
+                <circle cx="-80" cy="-10" r="20" fill="#ffdde8"/> 
+                <circle cx="80" cy="-6" r="16" fill="#ffcce0"/> 
+                <circle cx="-40" cy="30" r="14" fill="#ffeeff"/> 
+              </g>
+
+              <g id="stems" stroke-linecap="round">
+                <path d="M-8,20 C-6,60 -20,100 -8,120" fill="none" stroke="#5a8a5a" stroke-width="6"/>
+                <path d="M8,20 C6,60 20,100 8,120" fill="none" stroke="#4a7a4a" stroke-width="6"/>
+                <path d="M0,25 C0,85 0,100 0,120" fill="none" stroke="#6a9a6a" stroke-width="6"/>
+              </g>
+
+              <g id="ribbon" transform="translate(0,130)">
+                <path d="M-90,0 Q0,40 90,0 Q0,80 -90,0 Z" fill="url(#gRibbon)" opacity="0.95"/>
+                <path d="M-30,-8 C-58,4 -58,36 -30,24 C-10,16 -10,0 -30,-8 Z" fill="#ff79aa"/>
+                <path d="M30,-8 C58,4 58,36 30,24 C10,16 10,0 30,-8 Z" fill="#ff79aa"/>
+              </g>
+
+              <g id="heart" transform="translate(60,-80) scale(0.9)">
+                <path d="M0 -8 C -8 -28 -46 -20 -46 4 C -46 30 -6 52 0 58 C 6 52 46 30 46 4 C 46 -20 8 -28 0 -8 Z" fill="#ff7ab6" opacity="0.75"/>
+              </g>
+
+            </g>
+          </svg>
+
+          <div class="meta">
+            <div class="to" id="toText">To: Princess</div>
+            <div class="msg" id="msgText">Every day with you is a gift. Thank you for filling my life with your light, kindness, and beauty. You are my forever princess. 💖</div>
+          </div>
+
+          <div class="actions">
+            <button id="playMusic" class="ghost">Play music</button>
+            <button id="downloadBtn">Download bouquet</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>Made with ❤ — Hostable as a single <code>index.html</code> file. Perfect for GitHub Pages.</footer>
+  </div>
+
+  <audio id="music" src="https://example.com/your-soft-romantic-melody.mp3" preload="none"></audio>
+
+  <script>
+    // small utilities for safe base64
+    function encodeData(obj){ const s=JSON.stringify(obj); return btoa(unescape(encodeURIComponent(s))); }
+    function decodeData(b64){ try{ const str = decodeURIComponent(escape(atob(b64))); return JSON.parse(str);}catch(e){return null} }
+
+    // elements
+    const nameEl = document.getElementById('name');
+    const msgEl = document.getElementById('message');
+    const styleEl = document.getElementById('style');
+    const createBtn = document.getElementById('create');
+    const previewBtn = document.getElementById('previewBtn');
+    const linkBox = document.querySelector('.linkBox');
+    const shareLink = document.getElementById('shareLink');
+    const copyBtn = document.getElementById('copyBtn');
+    const toText = document.getElementById('toText');
+    const msgText = document.getElementById('msgText');
+    const svgBouquet = document.getElementById('svgBouquet');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const playMusic = document.getElementById('playMusic');
+    const music = document.getElementById('music');
+
+    function updatePreview(){
+      toText.textContent = 'To: ' + (nameEl.value || 'Princess');
+      msgText.textContent = msgEl.value || '';
+      const s = styleEl.value;
+      
+      // Selectors for refined SVG elements
+      const petalsCircle = document.querySelector('#petals > circle');
+      const rosePath = document.querySelector('#rose > path:nth-child(1)'); 
+      const innerRosePath = document.querySelector('#rose > path:nth-child(2)'); 
+      const sideCircle1 = document.querySelector('#sides circle:nth-child(1)');
+      const sideCircle2 = document.querySelector('#sides circle:nth-child(2)');
+      const sideCircle3 = document.querySelector('#sides circle:nth-child(3)');
+      const gRibbon = document.getElementById('gRibbon');
+      const feDropShadow = document.getElementById('s').querySelector('feDropShadow');
+      const heartPath = document.querySelector('#heart path');
+      const stemPath1 = document.querySelector('#stems path:nth-child(1)');
+      const stemPath2 = document.querySelector('#stems path:nth-child(2)');
+      const stemPath3 = document.querySelector('#stems path:nth-child(3)');
+
+
+      if(s==='romantic'){
+        if(feDropShadow) feDropShadow.setAttribute('flood-opacity', '0.25'); 
+        if(petalsCircle) petalsCircle.setAttribute('fill','#ffdce8');
+        if(rosePath) rosePath.setAttribute('fill','#ff6fa3');
+        if(innerRosePath) innerRosePath.setAttribute('fill', '#e05e8b'); 
+        if(sideCircle1) sideCircle1.setAttribute('fill','#ffdde8'); 
+        if(sideCircle2) sideCircle2.setAttribute('fill','#ffcce0'); 
+        if(sideCircle3) sideCircle3.setAttribute('fill','#ffeeff'); 
+        if(gRibbon){
+          gRibbon.querySelector('stop:nth-child(1)').setAttribute('stop-color','#ff99c4');
+          gRibbon.querySelector('stop:nth-child(2)').setAttribute('stop-color','#cc6699');
+        }
+        document.querySelector('#ribbon path').setAttribute('fill','url(#gRibbon)');
+        if(heartPath) heartPath.setAttribute('opacity', '0.75');
+        if(stemPath1) stemPath1.setAttribute('stroke', '#5a8a5a');
+        if(stemPath2) stemPath2.setAttribute('stroke', '#4a7a4a');
+        if(stemPath3) stemPath3.setAttribute('stroke', '#6a9a6a');
+
+      } else if(s==='soft'){
+        if(feDropShadow) feDropShadow.setAttribute('flood-opacity', '0.18'); 
+        if(petalsCircle) petalsCircle.setAttribute('fill','#fff5fb');
+        if(rosePath) rosePath.setAttribute('fill','#f6d6ea');
+        if(innerRosePath) innerRosePath.setAttribute('fill', '#e8c9dd'); 
+        if(sideCircle1) sideCircle1.setAttribute('fill','#f3ffe9');
+        if(sideCircle2) sideCircle2.setAttribute('fill','#fbe7f0');
+        if(sideCircle3) sideCircle3.setAttribute('fill','#f5f0fb'); 
+        if(gRibbon){
+          gRibbon.querySelector('stop:nth-child(1)').setAttribute('stop-color','#e0bbf4'); 
+          gRibbon.querySelector('stop:nth-child(2)').setAttribute('stop-color','#a371c6');
+        }
+        document.querySelector('#ribbon path').setAttribute('fill','url(#gRibbon)');
+        if(heartPath) heartPath.setAttribute('opacity', '0.6'); 
+        if(stemPath1) stemPath1.setAttribute('stroke', '#88bbaa');
+        if(stemPath2) stemPath2.setAttribute('stroke', '#77aa99');
+        if(stemPath3) stemPath3.setAttribute('stroke', '#99ccbb');
+
+      } else { // vivid
+        if(feDropShadow) feDropShadow.setAttribute('flood-opacity', '0.35'); 
+        if(petalsCircle) petalsCircle.setAttribute('fill','#ffd6d6');
+        if(rosePath) rosePath.setAttribute('fill','#ff4b6b');
+        if(innerRosePath) innerRosePath.setAttribute('fill', '#d63a56'); 
+        if(sideCircle1) sideCircle1.setAttribute('fill','#ffcf9a');
+        if(sideCircle2) sideCircle2.setAttribute('fill','#ff9bbf');
+        if(sideCircle3) sideCircle3.setAttribute('fill','#ffebcd'); 
+        if(gRibbon){
+          gRibbon.querySelector('stop:nth-child(1)').setAttribute('stop-color','#ff9f1c'); 
+          gRibbon.querySelector('stop:nth-child(2)').setAttribute('stop-color','#e06a00');
+        }
+        document.querySelector('#ribbon path').setAttribute('fill','url(#gRibbon)');
+        if(heartPath) heartPath.setAttribute('opacity', '0.85'); 
+        if(stemPath1) stemPath1.setAttribute('stroke', '#336633');
+        if(stemPath2) stemPath2.setAttribute('stroke', '#225522');
+        if(stemPath3) stemPath3.setAttribute('stroke', '#447744');
+      }
+      
+      // tiny pop animation
+      svgBouquet.style.transform='scale(0.98)'; svgBouquet.style.transition='transform 160ms'; setTimeout(()=>svgBouquet.style.transform='scale(1)',160);
+    }
+
+    createBtn.addEventListener('click',()=>{
+      updatePreview();
+      const data = {name:nameEl.value, message:msgEl.value, style:styleEl.value, ts:Date.now()};
+      const token = encodeData(data);
+      const url = location.origin + location.pathname + '#f=' + token;
+      // show link box
+      if(!linkBox.style.display || linkBox.style.display==='none') linkBox.style.display='flex';
+      // lazy create input if missing
+      if(!shareLink){
+        // not expected
+      } else {
+        shareLink.value=url; shareLink.select();
+      }
+    });
+
+    // copy
+    if(copyBtn) copyBtn.addEventListener('click',()=>{ shareLink.select(); document.execCommand('copy'); copyBtn.textContent='Copied!'; setTimeout(()=>copyBtn.textContent='Copy',1200); });
+
+    previewBtn.addEventListener('click',()=>{ updatePreview(); });
+
+    // confetti hearts when loaded from link
+    function showHearts(){
+      for(let i=0;i<12;i++){
+        const h=document.createElement('div');
+        h.className='heart';
+        const size = 18 + Math.random()*20;
+        h.style.width = size+'px'; h.style.height = size+'px';
+        h.style.left = (30 + Math.random()*40) + '%';
+        h.style.bottom = '-40px';
+        h.style.backgroundImage = 'radial-gradient(circle at 30% 30%, #fff, transparent), linear-gradient(45deg,#ff9bbf,#ff6fa3)';
+        h.style.borderRadius='50% 50% 50% 50% / 60% 60% 40% 40%';
+        h.style.transform = 'rotate('+Math.floor(Math.random()*360)+'deg)';
+        h.style.zIndex=9999; h.style.position='fixed';
+        document.body.appendChild(h);
+        const dur = 2200 + Math.random()*1200;
+        h.animate([{transform:'translateY(0) rotate(0deg)', opacity:1},{transform:'translateY(-300px) rotate(200deg)', opacity:0}],{duration:dur,easing:'cubic-bezier(.2,.6,.2,1)'});
+        setTimeout(()=>h.remove(),dur+80);
+      }
+    }
+
+    // load from hash
+    function loadFromHash(){
+      const hash = location.hash || '';
+      if(!hash.includes('#f=')) return false;
+      const token = hash.split('#f=')[1];
+      const data = decodeData(token);
+      if(!data) return false;
+      // render read-only view
+      nameEl.value = data.name || '';
+      msgEl.value = data.message || '';
+      styleEl.value = data.style || 'romantic';
+      updatePreview();
+      // show hearts
+      setTimeout(showHearts,120);
+      return true;
+    }
+
+    // download SVG as PNG
+    downloadBtn.addEventListener('click',()=>{
+      const svg = document.getElementById('svgBouquet');
+      const serializer = new XMLSerializer();
+      const source = serializer.serializeToString(svg);
+      const blob = new Blob([source],{type:'image/svg+xml;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = function(){
+        const c = document.createElement('canvas'); c.width=1000; c.height=1000; const ctx = c.getContext('2d');
+        ctx.fillStyle='#fff7fb'; ctx.fillRect(0,0,c.width,c.height);
+        ctx.drawImage(img,200,120,600,600);
+        ctx.fillStyle='#3b2a35'; ctx.font='36px serif'; ctx.fillText((nameEl.value?('To: '+nameEl.value):'To: Princess'),80,780);
+        ctx.font='24px serif'; wrapText(ctx, msgEl.value||'',80,820,840,32);
+        c.toBlob(function(b){ const link=document.createElement('a'); link.download='princess-bouquet.png'; link.href=URL.createObjectURL(b); link.click(); });
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    });
+
+    function wrapText(ctx,text,x,y,maxWidth,lineHeight){ if(!text) return; const words=text.split(' '); let line=''; for(let i=0;i<words.length;i++){ const testLine=line+words[i]+' '; const metrics=ctx.measureText(testLine); if(metrics.width>maxWidth && i>0){ ctx.fillText(line,x,y); line=words[i]+' '; y+=lineHeight; } else line=testLine; } ctx.fillText(line,x,y); }
+
+    // optional music control: user must press play due to browser policies
+    playMusic.addEventListener('click',()=>{
+      if(music.src.includes('example.com')){ 
+        alert('To add music, find a gentle, instrumental MP3 (like a piano melody), host it online (e.g., using GitHub or a file host), and replace "https://example.com/your-soft-romantic-melody.mp3" in the <audio> tag\'s src attribute with the direct link to your file.'); 
+        return; 
+      }
+      if(music.paused){ music.play(); playMusic.textContent='Pause music'; } else { music.pause(); playMusic.textContent='Play music'; }
+    });
+
+    // init
+    updatePreview(); loadFromHash();
+  </script>
+</body>
+</html>
